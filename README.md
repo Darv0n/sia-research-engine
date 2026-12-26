@@ -9,7 +9,7 @@
 <p>
   <img src="https://img.shields.io/badge/python-3.11%2B-blue?logo=python&logoColor=white" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT">
-  <img src="https://img.shields.io/badge/tests-1166%20passing-brightgreen?logo=pytest&logoColor=white" alt="Tests: 1166 passing">
+  <img src="https://img.shields.io/badge/tests-1248%20passing-brightgreen?logo=pytest&logoColor=white" alt="Tests: 1248 passing">
   <img src="https://img.shields.io/badge/version-0.10.0-blue" alt="Version: 0.10.0">
   <img src="https://img.shields.io/badge/agents-7%20cognitive%20lenses-purple" alt="Agents: 7">
   <img src="https://img.shields.io/badge/backends-6%20search%20engines-teal" alt="Backends: 6">
@@ -361,7 +361,7 @@ sia-research-engine/
 │   ├── event_log/               # JSONL run event logging
 │   └── streaming.py             # StreamDisplay for astream progress
 │
-├── tests/                       # 1166 tests across 60+ modules
+├── tests/                       # 1248 tests across 60+ modules
 ├── docker/                      # SearXNG Docker configuration
 └── docs/                        # Architecture diagrams
 ```
@@ -379,7 +379,7 @@ pytest tests/ -v
 pytest tests/ --cov=deep_research_swarm --cov-report=term-missing
 ```
 
-**1166 tests** covering all modules. All tests run without network access, API keys, or Docker — LLM calls are mocked.
+**1248 tests** covering all modules. All tests run without network access, API keys, or Docker — LLM calls are mocked.
 
 </details>
 

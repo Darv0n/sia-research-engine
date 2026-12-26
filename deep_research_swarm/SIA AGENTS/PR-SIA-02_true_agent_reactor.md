@@ -40,16 +40,18 @@ Seven agent definitions. Each is a frozen dataclass containing everything needed
 ```python
 from dataclasses import dataclass
 
+
 @dataclass(frozen=True)
 class SIAAgent:
     """A cognitive stance that deforms semantic space."""
-    name: str                        # lowercase identifier
-    role: str                        # one-line description
-    system_prompt: str               # cognitive lens (NOT role-play instruction)
+
+    name: str  # lowercase identifier
+    role: str  # one-line description
+    system_prompt: str  # cognitive lens (NOT role-play instruction)
     basin_profile: dict[str, float]  # axis deformation signature {axis: weight}
-    preferred_int_types: list[str]   # what this agent naturally produces
-    repels: list[str]                # what this agent pushes against
-    instability_signature: str       # how this agent breaks the system if unchecked
+    preferred_int_types: list[str]  # what this agent naturally produces
+    repels: list[str]  # what this agent pushes against
+    instability_signature: str  # how this agent breaks the system if unchecked
 ```
 
 **System prompt design principle — THIS IS CRITICAL:**
@@ -155,17 +157,19 @@ Pairwise interaction rules as data. These are NOT personality descriptions — t
 ```python
 @dataclass(frozen=True)
 class Covenant:
-    agent_a: str                    # first agent name
-    agent_b: str                    # second agent name
-    coupling: str                   # nature of the tension
-    yield_pattern: str              # what productive friction produces
-    failure_mode: str               # how it collapses into noise
-    preferred_sequence: list[str]   # IntType sequence: ["CL", "B", "B", "A"]
-    escalation_trigger: str         # when Kernel must intervene
+    agent_a: str  # first agent name
+    agent_b: str  # second agent name
+    coupling: str  # nature of the tension
+    yield_pattern: str  # what productive friction produces
+    failure_mode: str  # how it collapses into noise
+    preferred_sequence: list[str]  # IntType sequence: ["CL", "B", "B", "A"]
+    escalation_trigger: str  # when Kernel must intervene
     max_consecutive_without_anchor: int  # how many turns before forced B
 
+
 # All pairs from Inter-Agent-Covenants.md
-COVENANTS: dict[tuple[str, str], Covenant] = { ... }
+COVENANTS: dict[tuple[str, str], Covenant] = {...}
+
 
 # Lookup function that works regardless of argument order
 def get_covenant(a: str, b: str) -> Covenant | None: ...
@@ -200,7 +204,7 @@ class SIAKernel:
 
     def select_speaker(self, turn: int, max_turns: int) -> tuple[SIAAgent, str]:
         """Select next speaker and suggest IntType based on entropy band + history.
-        
+
         IGNITION DOCTRINE (turns 0-2):
         Never start with a cooling sink. Use initialization patterns:
           Pattern A: Rick (RF) → Lawliet (CL/B)
@@ -208,30 +212,30 @@ class SIAKernel:
           Pattern C: Shiro (B) → Rick (RF)
           Pattern D: Lawliet (CL) → Light (B)
         Select pattern based on entropy_band and research question characteristics.
-        
+
         STEADY STATE (turns 3+):
         Based on entropy band (from Entropy-Steering-Spec):
-          Runaway (δ):    Shikamaru (cooling) or Lawliet (compression). 
+          Runaway (δ):    Shikamaru (cooling) or Lawliet (compression).
                           Forbid RF. Force CL then B.
           Turbulence (β): Allow one RF (Rick), then force anchor (Lawliet/Shiro B).
                           Surgical C (Makishima) only with forced B follow-up.
           Convergence (α): Prioritize Light (direction) + Lawliet (constraints).
                           Pattern: CL → B → B → A.
           Crystalline (Ω): Johan (final alignment) then trigger synthesis harvest.
-        
+
         ANTI-DOMINANCE:
         - No agent speaks > 2 consecutive turns
         - If speaker_counts[agent] > threshold for window: apply fatigue
         - Fatigue decays 0.1/turn for non-speaking agents, increases 0.3/turn for speaker
-        
+
         COVENANT ENFORCEMENT:
         - Anchor requirement: after RF, B must appear within 2 turns (rf_count_since_anchor)
         - Critique tax: after 2 consecutive C without B, force builder (c_count_since_build)
-        
+
         Returns (agent, suggested_int_type). Agent decides actual output;
         suggested_int_type is the Kernel's steering signal.
         """
-    
+
     def frame_turn(
         self,
         agent: SIAAgent,
@@ -241,36 +245,36 @@ class SIAKernel:
         contradiction_summary: str,
     ) -> str:
         """Generate the Kernel's framing message for this agent's turn.
-        
+
         This is the "user" message that precedes the agent's response.
         It tells the agent:
         1. What entropy band we're in and what that means
         2. What the previous agents contributed (summary, not full text)
         3. What the reactor NEEDS right now (the suggested IntType and why)
         4. What specific question or challenge to address
-        
+
         The agent sees this framing + the full prior conversation.
         The agent decides how to respond from its cognitive stance.
         """
-    
+
     def parse_turn_output(self, agent_name: str, output: str) -> TurnRecord:
         """Parse an agent's output into structured artifacts.
-        
+
         Extracts:
         - int_type_label (from [B], [C], [RF], [CL], [CO], [A], [S], [I] markers)
         - constraints (lines under CONSTRAINTS_EXTRACTED or similar)
         - challenges (lines under CHALLENGES or similar)
         - reframes (lines under REFRAME or similar)
         - response_to_prior (explicit engagement with prior turns)
-        
+
         Validates:
         - Output contains at least one IntType label
         - Output has structured content (not vague handwaving)
         """
-    
+
     def update_state(self, record: TurnRecord):
         """Update Kernel internal state after a turn.
-        
+
         - Increment speaker_counts
         - Update consecutive_speakers
         - Update fatigue
@@ -278,22 +282,22 @@ class SIAKernel:
         - Update rf_count_since_anchor, c_count_since_build
         - Micro-update entropy based on turn artifacts
         """
-    
+
     def should_terminate(self, turn: int, max_turns: int) -> tuple[bool, str]:
         """Check if reactor should stop deliberating.
-        
+
         Terminate when:
         - Entropy dropped to crystalline band
         - max_turns reached
         - Stagnation: 3+ turns with no new constraints or reframes
         - Token budget for reactor exhausted
-        
+
         Returns (should_stop, reason)
         """
-    
+
     def harvest(self) -> ReactorState:
         """Harvest reactor products for downstream synthesis stages.
-        
+
         Produces:
         - constraints: deduplicated list of all extracted constraints
         - rejected_branches: all explicitly killed approaches
@@ -310,17 +314,20 @@ class SIAKernel:
 ```python
 class TurnRecord(TypedDict):
     """Record of a single agent turn in the reactor."""
+
     turn: int
     agent: str
-    int_type: str                    # B, C, RF, CL, CO, A, S, I
-    constraints: list[str]           # constraints extracted/proposed
-    challenges: list[str]            # challenges to prior claims
-    reframes: list[str]              # alternative framings proposed
-    response_to_prior: list[str]     # explicit engagement with prior turns
-    raw_output: str                  # full agent output for traceability
+    int_type: str  # B, C, RF, CL, CO, A, S, I
+    constraints: list[str]  # constraints extracted/proposed
+    challenges: list[str]  # challenges to prior claims
+    reframes: list[str]  # alternative framings proposed
+    response_to_prior: list[str]  # explicit engagement with prior turns
+    raw_output: str  # full agent output for traceability
+
 
 class ReactorState(TypedDict):
     """Accumulated products of multi-agent reactor deliberation."""
+
     constraints: list[str]
     rejected_branches: list[str]
     active_frames: list[str]
@@ -329,8 +336,10 @@ class ReactorState(TypedDict):
     unresolved: list[str]
     turn_log: list[TurnRecord]
 
+
 class ReactorTrace(TypedDict):
     """Summary trace for state persistence and analysis."""
+
     turns_executed: int
     agents_used: list[str]
     constraints_produced: int
@@ -351,56 +360,60 @@ New flow inside `synthesize()`:
 async def synthesize(state: ResearchState, caller: AgentCaller) -> dict:
     # --- PHASE A: REACTOR DELIBERATION ---
     # Only runs if SIA is enabled and entropy_state is present
-    
+
     if _sia_enabled(state):
         # 1. Build reactor context from state
         source_summary = _compress_sources(state)
         contradiction_summary = _compress_contradictions(state)
-        
+
         # 2. Initialize Kernel with current entropy
         kernel = SIAKernel(
             agents=SIA_AGENTS,
             covenants=COVENANTS,
             entropy=state.get("entropy_state", {}),
         )
-        
+
         # 3. Create Sonnet caller for reactor turns
         # (reuse existing caller pattern, but force Sonnet tier)
-        reactor_caller_config = {agent.name: AgentCaller(
-            api_key=caller._client.api_key,  # share API key
-            model="claude-sonnet-4-6",       # always Sonnet for reactor
-            max_concurrent=1,                 # sequential deliberation
-            max_retries=2,
-        ) for agent in SIA_AGENTS.values()}
-        
+        reactor_caller_config = {
+            agent.name: AgentCaller(
+                api_key=caller._client.api_key,  # share API key
+                model="claude-sonnet-4-6",  # always Sonnet for reactor
+                max_concurrent=1,  # sequential deliberation
+                max_retries=2,
+            )
+            for agent in SIA_AGENTS.values()
+        }
+
         # 4. Initialize conversation thread
         conversation: list[dict] = []
         reactor_token_usage: list[TokenUsage] = []
-        
+
         # Read tunables
         _snap = state.get("tunable_snapshot", {})
         max_reactor_turns = int(_snap.get("sia_reactor_turns", 6))
         reactor_budget = int(_snap.get("sia_reactor_budget", 20000))
         reactor_tokens_used = 0
-        
+
         # 5. REACTOR LOOP — true multi-turn deliberation
         for turn in range(max_reactor_turns):
             # Kernel selects speaker and frames the turn
             agent, suggested_int_type = kernel.select_speaker(turn, max_reactor_turns)
-            
+
             frame_message = kernel.frame_turn(
-                agent, suggested_int_type,
+                agent,
+                suggested_int_type,
                 research_question=state["research_question"],
                 source_summary=source_summary,
                 contradiction_summary=contradiction_summary,
             )
-            
+
             # Build the full message sequence for this agent:
             # - System prompt: agent's cognitive lens
             # - Messages: full prior conversation + Kernel's frame for this turn
             messages = conversation.copy()
             messages.append({"role": "user", "content": frame_message})
-            
+
             # Agent responds from its cognitive stance
             response_text, usage = await reactor_caller_config[agent.name].call(
                 system=agent.system_prompt.format(
@@ -412,38 +425,38 @@ async def synthesize(state: ResearchState, caller: AgentCaller) -> dict:
                 max_tokens=2048,
                 temperature=0.3,  # slight creativity for genuine disagreement
             )
-            
+
             reactor_token_usage.append(usage)
             reactor_tokens_used += usage["input_tokens"] + usage["output_tokens"]
-            
+
             # Append to shared conversation thread
             # (next agent will see this as prior context)
             conversation.append({"role": "user", "content": frame_message})
             conversation.append({"role": "assistant", "content": response_text})
-            
+
             # Parse and record
             record = kernel.parse_turn_output(agent.name, response_text)
             kernel.update_state(record)
-            
+
             # Check termination
             should_stop, reason = kernel.should_terminate(turn, max_reactor_turns)
             if should_stop:
                 break
-            
+
             # Check budget
             if reactor_tokens_used >= reactor_budget:
                 break
-        
+
         # 6. Harvest reactor products
         reactor_products = kernel.harvest()
     else:
         # SIA not enabled — empty reactor products (V9 behavior)
         reactor_products = None
         reactor_token_usage = []
-    
+
     # --- PHASE B: EXISTING 5-STAGE PIPELINE ---
     # (augmented with reactor products if available)
-    
+
     # Stage 0: Outline validation (unchanged)
     # Stage 1: Outline generation — NOW with reactor constraints as additional context
     #   If reactor_products exists:
@@ -455,9 +468,9 @@ async def synthesize(state: ResearchState, caller: AgentCaller) -> dict:
     # Stage 3: Mechanical grounding verification (unchanged)
     # Stage 4: Refinement (unchanged)
     # Stage 5: Composition (unchanged)
-    
+
     # ... existing pipeline code with reactor injection point at Stage 1 ...
-    
+
     # Build output (unchanged interface)
     result = _build_output(...)
     result["reactor_trace"] = ReactorTrace(...)  # NEW: add trace

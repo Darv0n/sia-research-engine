@@ -23,14 +23,14 @@ Empty init. This is the SIA package root.
 
 ```python
 class EntropyState(TypedDict):
-    e: float                    # scalar entropy ∈ [0, 1]
-    e_amb: float                # ambiguity component
-    e_conf: float               # conflict component
-    e_nov: float                # novelty component
-    e_trust: float              # trust/coherence component
-    band: str                   # "crystalline" | "convergence" | "turbulence" | "runaway"
-    turn: int                   # which pipeline turn this was computed at
-    stagnation_count: int       # consecutive turns with |Δe| < 0.03
+    e: float  # scalar entropy ∈ [0, 1]
+    e_amb: float  # ambiguity component
+    e_conf: float  # conflict component
+    e_nov: float  # novelty component
+    e_trust: float  # trust/coherence component
+    band: str  # "crystalline" | "convergence" | "turbulence" | "runaway"
+    turn: int  # which pipeline turn this was computed at
+    stagnation_count: int  # consecutive turns with |Δe| < 0.03
 ```
 
 ### 3. New module: `deep_research_swarm/sia/entropy.py`

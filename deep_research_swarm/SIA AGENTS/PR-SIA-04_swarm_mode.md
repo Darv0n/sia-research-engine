@@ -45,32 +45,33 @@ Each reactor has its own true-agent reactor deliberation with different ignition
 @dataclass
 class ReactorConfig:
     """Configuration for one reactor instance."""
+
     reactor_id: str
-    reactor_type: str              # "strategic" | "exploratory" | "formal" | "minimal"
-    entropy_seed: float            # initial entropy (perturbed around 0.85)
-    ignition_pattern: str          # "A" | "B" | "C" | "D" (from InitializationDoctrine)
+    reactor_type: str  # "strategic" | "exploratory" | "formal" | "minimal"
+    entropy_seed: float  # initial entropy (perturbed around 0.85)
+    ignition_pattern: str  # "A" | "B" | "C" | "D" (from InitializationDoctrine)
     agent_weight_overrides: dict[str, float]  # bias specific agents' selection probability
-    perspective_bias: str | None   # force a starting perspective for the planner
-    token_budget: int              # per-reactor budget
+    perspective_bias: str | None  # force a starting perspective for the planner
+    token_budget: int  # per-reactor budget
 
 
 class SwarmOrchestrator:
     """Manages N parallel reactor instances and selects best synthesis."""
-    
+
     def __init__(self, n_reactors: int = 3, settings: Settings = None):
         self.n_reactors = min(n_reactors, 5)  # hard cap
         self.settings = settings
         self.configs = self._generate_configs()
-    
+
     def _generate_configs(self) -> list[ReactorConfig]:
         """Generate perturbed configurations.
-        
+
         Type distribution:
           n=2: 1 strategic + 1 exploratory
           n=3: 1 strategic + 1 exploratory + 1 formal
           n=4: + 1 minimal
           n=5: + 1 strategic (different ignition)
-        
+
         Perturbation:
           entropy_seed: 0.85 ± uniform(0.05)
           ignition_pattern: rotated across reactors (A, B, C, D)
@@ -82,7 +83,7 @@ class SwarmOrchestrator:
           perspective_bias: each reactor gets a different starting perspective
           token_budget: total_budget / n * 1.1 (10% overhead for selection)
         """
-    
+
     async def run_swarm(
         self,
         base_state: ResearchState,
@@ -93,7 +94,7 @@ class SwarmOrchestrator:
         mode: str = "auto",
     ) -> tuple[dict, SwarmMetadata]:
         """Run N reactors in parallel and select best synthesis.
-        
+
         1. For each reactor config:
            a. Clone base_state
            b. Apply perturbations (entropy_seed, perspective_bias, agent weights)
@@ -101,45 +102,45 @@ class SwarmOrchestrator:
               - Store agent_weight_overrides in tunable_snapshot
            c. Build fresh graph instance
            d. Invoke graph with perturbed state
-        
+
         2. Run all reactors concurrently: asyncio.gather(*reactor_tasks)
            - Each reactor is a full pipeline invocation
            - Each has its own true-agent reactor deliberation
            - Failed reactors are caught and logged, not fatal
-        
+
         3. Collect results from successful reactors
            - Minimum 2 successful for cross-validation
            - If only 1 succeeds, use it directly (no cross-validation)
            - If 0 succeed, fall back to single non-swarm run
-        
+
         4. Select winner via structural comparison
-        
+
         5. Optionally: cross-validate winner against challenger findings
-        
+
         Returns (winning_result, swarm_metadata)
         """
-    
+
     def select_winner(self, results: list[dict]) -> tuple[dict, str]:
         """Select best synthesis artifact. STRUCTURAL, not aesthetic.
-        
+
         Scoring (each 0-1, weighted):
           0.30 — Entropy stability: lower final entropy = better
           0.25 — Constraint density: more explicit constraints = better
           0.20 — Grounding coverage: higher avg grounding_score = better
           0.15 — Cross-validation: claims that appear in 2+ reactors = bonus
           0.10 — Efficiency: useful output / tokens spent
-        
+
         Returns (winning_result, selection_reason)
         """
-    
+
     def cross_validate(self, results: list[dict]) -> dict[str, float]:
         """Cross-validate claims across reactors.
-        
+
         For each section heading appearing in 2+ reactors:
         - Compare claims using Jaccard similarity on claim text
         - Claims independently produced by multiple reactors get bonus
         - Claims unique to one reactor get flagged
-        
+
         Returns section_id -> cross_validation_score
         """
 ```
@@ -177,7 +178,7 @@ class SwarmMetadata(TypedDict):
     reactor_costs: list[float]
     winner_id: str
     selection_reason: str
-    selection_scores: dict[str, float]    # per-reactor composite scores
+    selection_scores: dict[str, float]  # per-reactor composite scores
     cross_validation_scores: dict[str, float]
     total_tokens_all: int
     total_cost_all: float
@@ -195,8 +196,11 @@ swarm_mode: Annotated[bool, _replace_bool]
 
 ```python
 parser.add_argument(
-    "--swarm", type=int, default=0, metavar="N",
-    help="Run N parallel reactors and select best synthesis (2-5, 0=disabled)"
+    "--swarm",
+    type=int,
+    default=0,
+    metavar="N",
+    help="Run N parallel reactors and select best synthesis (2-5, 0=disabled)",
 )
 ```
 
@@ -212,8 +216,8 @@ When `--swarm 0` (default): existing behavior unchanged.
 ### 6. Config in `config.py`
 
 ```python
-SWARM_ENABLED: bool = True           # allow swarm mode
-SWARM_MAX_REACTORS: int = 5          # hard ceiling
+SWARM_ENABLED: bool = True  # allow swarm mode
+SWARM_MAX_REACTORS: int = 5  # hard ceiling
 SWARM_COUPLING_STRENGTH: float = 0.15  # cross-reactor influence weight
 ```
 

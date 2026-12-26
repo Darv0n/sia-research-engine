@@ -169,13 +169,14 @@ async def adversarial_critique(
 
 ```python
 class AdversarialFinding(TypedDict):
-    agent: str                   # which SIA agent produced this
-    int_type: str                # C, CL, RF, B
-    target_section: str          # section_id or "global"
-    finding: str                 # the specific challenge/constraint/reframe
-    severity: str                # "critical" | "significant" | "minor"
-    actionable: bool             # can this be addressed in refinement?
-    response_to: str             # which prior finding this responds to (or "")
+    agent: str  # which SIA agent produced this
+    int_type: str  # C, CL, RF, B
+    target_section: str  # section_id or "global"
+    finding: str  # the specific challenge/constraint/reframe
+    severity: str  # "critical" | "significant" | "minor"
+    actionable: bool  # can this be addressed in refinement?
+    response_to: str  # which prior finding this responds to (or "")
+
 
 class CritiqueTrace(TypedDict):
     turns: int
@@ -184,7 +185,7 @@ class CritiqueTrace(TypedDict):
     constraints_extracted: int
     missing_variables: list[str]
     alternative_frames: list[str]
-    recommendation: str          # "converge" | "replan" | "refine_targeted"
+    recommendation: str  # "converge" | "replan" | "refine_targeted"
 ```
 
 ### 3. New module: `deep_research_swarm/sia/singularity_prevention.py`
@@ -194,17 +195,18 @@ Pre-synthesis safety gate. Runs BEFORE convergence is allowed.
 ```python
 def check_singularity_conditions(state: ResearchState) -> tuple[bool, str, list[str]]:
     """Check for pathological collapse states.
-    
+
     Returns (safe_to_synthesize, reason, required_interventions)
-    
+
     Checks:
     1. Constraint Singularity: constraints high but no rejected branches
     2. Directional Singularity: strong direction, no ethical validation
     3. Reframe Singularity: many reframes, no constraint accumulation
     4. Coalition Shadow: agreement increasing, no explicit premise mapping
-    
+
     Uses reactor_trace (if available) and adversarial_findings.
     """
+
 
 def multi_axis_stability_check(
     reactor_trace: dict | None,
@@ -213,7 +215,7 @@ def multi_axis_stability_check(
     section_drafts: list,
 ) -> dict[str, float]:
     """Compute stability score for each semantic axis [0, 1].
-    
+
     A₁ (constraints): reactor constraints / expected minimum
     A₂ (direction): whether outline has coherent narrative_arc
     A₃ (values): whether ethical challenges were addressed (from adversarial)
