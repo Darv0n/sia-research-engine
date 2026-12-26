@@ -51,7 +51,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install ruff
-        run: pip install ruff
+        run: pip install ruff==0.17.8
 
       - name: Format check
         run: ruff format --check deep_research_swarm/ tests/
