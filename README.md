@@ -2,9 +2,7 @@
 
 # SIA Research Engine
 
-**Question in. Deliberated, cross-validated report out.**
-
-*Multi-agent deep research with [SIA](docs/SIA.md) cognitive deliberation, thermodynamic entropy control, and swarm intelligence — powered by [LangGraph](https://github.com/langchain-ai/langgraph) + Claude*
+**Ask a question. Seven AI personas argue over the evidence before the report gets written.**
 
 <p>
   <img src="https://img.shields.io/badge/python-3.11%2B-blue?logo=python&logoColor=white" alt="Python 3.11+">
@@ -31,9 +29,14 @@
 
 ---
 
-Evolved from [deep-research-swarm](https://github.com/Darv0n/deep-research-swarm) (V1-V9, archived).
+Most AI research tools search, then write. This one makes its findings hold up to an argument first:
 
-Takes a research question, decomposes it into targeted queries, dispatches parallel searches across 6 backends, builds a structured **KnowledgeArtifact** through deliberation panels with cross-referenced claim verification, runs **multi-turn agent deliberation** where cognitive lenses challenge and constrain each other, synthesizes through reactor-informed 2-stage composition, evaluates through **adversarial critique** with singularity prevention, and iterates under **thermodynamic entropy control** until five-way convergence. Optionally runs **N parallel reactors** with cross-validation for high-stakes queries.
+1. **Search.** Your question becomes a set of searches across six sources, from the open web to scholarly papers.
+2. **Check.** Four judges go over the evidence: who says it, does the source back it up, does anything contradict it, and what's still missing?
+3. **Argue.** The personas take turns, and each one reads what the others said. One separates what must be true from what was only claimed. Another asks, "What if the opposite were true?" Another looks for points of view nobody brought.
+4. **Write, then attack.** The report gets written, and a critic goes after its weak spots. If it doesn't hold up, the loop runs again.
+
+It runs on Claude, and one round costs about $0.70 ([cost model](#cost-model)). The 1,248 tests run without an API key.
 
 ## Quick Start
 
@@ -67,6 +70,8 @@ python -m deep_research_swarm --no-sia "Simple factual question"
 > ```
 
 ## Architecture
+
+Takes a research question, decomposes it into targeted queries, dispatches parallel searches across 6 backends, builds a structured **KnowledgeArtifact** through deliberation panels with cross-referenced claim verification, runs **multi-turn agent deliberation** where cognitive lenses challenge and constrain each other, synthesizes through reactor-informed 2-stage composition, evaluates through **adversarial critique** with singularity prevention, and iterates under **thermodynamic entropy control** until five-way convergence. Optionally runs **N parallel reactors** with cross-validation for high-stakes queries.
 
 ```
 health_check -> clarify -> plan -> [plan_gate?] ->
@@ -408,6 +413,8 @@ pytest tests/ --cov=deep_research_swarm --cov-report=term-missing
 V10 single-reactor: ~18% cost reduction with dramatically richer output. Intelligence pays for itself.
 
 ## Roadmap
+
+Versions 1 to 9 were called deep-research-swarm.
 
 - [x] **V1-V6** — Core pipeline, quality loops, streaming, persistence, HITL, memory
 - [x] **V7** — Scholarly backends, citation chaining, passage grounding, provenance
